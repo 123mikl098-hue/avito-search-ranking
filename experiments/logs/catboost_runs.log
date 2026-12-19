@@ -1,0 +1,3 @@
+yetirank_base: holdout 0.2977 tune 0.3016 day4 0.2996 iters 351 200s
+yetirank_item_history: holdout 0.2980 tune 0.3027 day4 0.3003 iters 301 230s
+yetirank_item_history_long: holdout 0.3007 tune 0.3047 day4 0.3027 iters 851 917s

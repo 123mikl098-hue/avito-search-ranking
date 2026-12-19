@@ -1,0 +1,46 @@
+xendcg_labels_013: holdout 0.3044 tune 0.3012 day4 0.3028 iters 658 57s
+xendcg_labels_012: holdout 0.3030 tune 0.3021 day4 0.3026 iters 710 280s
+lambdarank_gain_013: holdout 0.3003 tune 0.2995 day4 0.2999 iters 212 34s
+xendcg_012_no_stale: holdout 0.3030 tune 0.3012 day4 0.3021 iters 375 41s
+xendcg_012_leaves63: holdout 0.3037 tune 0.3015 day4 0.3026 iters 383 58s
+[LightGBM] [Fatal] Feature (item_hist_shows) appears more than one time.
+Traceback (most recent call last):
+  File "/home/user/avito-search-ranking/experiments/lgb_runs.py", line 65, in <module>
+    pred = run(name, df, **RUNS[name])
+  File "/home/user/avito-search-ranking/experiments/lgb_runs.py", line 49, in run
+    model = lgb.train(p, dataset(train, cols, label_map), num_boost_round=5000,
+                      valid_sets=[dataset(tune, cols, label_map)],
+                      callbacks=[lgb.early_stopping(200, verbose=False)])
+  File "/usr/local/lib/python3.13/site-packages/lightgbm/engine.py", line 296, in train
+    booster = Booster(params=params, train_set=train_set)
+  File "/usr/local/lib/python3.13/site-packages/lightgbm/basic.py", line 3758, in __init__
+    train_set.construct()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/lightgbm/basic.py", line 2574, in construct
+    self._lazy_init(
+    ~~~~~~~~~~~~~~~^
+        data=self.data,
+        ^^^^^^^^^^^^^^^
+    ...<9 lines>...
+        position=self.position,
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/lightgbm/basic.py", line 2207, in _lazy_init
+    return self.set_feature_name(feature_name)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/lightgbm/basic.py", line 3059, in set_feature_name
+    _safe_call(
+    ~~~~~~~~~~^
+        _LIB.LGBM_DatasetSetFeatureNames(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        )
+        ^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/lightgbm/basic.py", line 297, in _safe_call
+    raise LightGBMError(_LIB.LGBM_GetLastError().decode("utf-8"))
+lightgbm.basic.LightGBMError: Feature (item_hist_shows) appears more than one time.
+xendcg_item_history: holdout 0.3053 tune 0.3038 day4 0.3045 iters 862 86s
+xendcg_item_history_no_stale: holdout 0.3042 tune 0.3028 day4 0.3035 iters 522 50s
