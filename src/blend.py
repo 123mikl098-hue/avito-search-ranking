@@ -5,7 +5,7 @@ from common import KEY, OUTPUT, load_features
 from metrics import ndcg_at_k
 
 MODELS = ["lgb", "catboost"]
-WEIGHTS = np.linspace(0, 1, 21)
+LGB_WEIGHT = 0.7
 
 
 def load(part):
@@ -25,13 +25,12 @@ def main():
     def score(w):
         return ndcg_at_k(keys.search_id, keys.item_id, keys.target, valid @ np.array([w, 1 - w]))
 
-    for i, m in enumerate(MODELS):
-        print(f"{m}: {score(1 - i):.4f}")
-    best = max(WEIGHTS, key=score)
-    print(f"blend: {score(best):.4f} with lgb weight {best:.2f}")
+    for w in np.linspace(0, 1, 11):
+        print(f"lgb weight {w:.1f}: {score(w):.4f}")
+    print(f"chosen weight {LGB_WEIGHT}: {score(LGB_WEIGHT):.4f}")
 
     keys, test = load("test")
-    keys.assign(score=test @ np.array([best, 1 - best])).to_csv(OUTPUT / "submission.csv", index=False)
+    keys.assign(score=test @ np.array([LGB_WEIGHT, 1 - LGB_WEIGHT])).to_csv(OUTPUT / "submission.csv", index=False)
     print(f"saved {OUTPUT / 'submission.csv'}")
 
 

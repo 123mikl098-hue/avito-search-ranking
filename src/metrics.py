@@ -3,10 +3,6 @@ import pandas as pd
 
 
 def ndcg_at_k(search_ids, item_ids, target, score, k=10):
-    """Mean NDCG@k over searches with at least one positive target.
-
-    Ties in score are broken by lexicographically smaller item_id, as in the checker.
-    """
     df = pd.DataFrame({"s": search_ids, "i": item_ids, "t": target, "p": score})
     has_pos = df.groupby("s")["t"].transform("max") > 0
     df = df[has_pos]
