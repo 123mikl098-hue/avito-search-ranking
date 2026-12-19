@@ -1,0 +1,11 @@
+data/
+models/
+output/
+*.parquet
+*.csv
+*.csv.gz
+submission-top10.txt
+__pycache__/
+catboost_info/
+.DS_Store
+*.log
