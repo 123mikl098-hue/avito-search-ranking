@@ -4,3 +4,4 @@ pyarrow>=14
 scikit-learn>=1.4
 lightgbm>=4.3
 catboost>=1.2
+pytest>=8
