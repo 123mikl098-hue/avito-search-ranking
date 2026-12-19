@@ -9,4 +9,3 @@ __pycache__/
 catboost_info/
 .DS_Store
 *.log
-!experiments/logs/*.log
