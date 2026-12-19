@@ -41,7 +41,7 @@ def fit(train, cols, seed, rounds, tune=None):
 
 
 def bagged(df, models, cols):
-    return np.mean([rank_in_search(df, m.predict(df[cols], num_iteration=m.best_iteration or None)) for m in models], axis=0)
+    return np.mean([rank_in_search(df, m.predict(df[cols], num_iteration=m.best_iteration or m.current_iteration())) for m in models], axis=0)
 
 
 def report(valid, score):
@@ -58,12 +58,14 @@ def main():
     early = df.join(item_history(df, list(range(VALID_DAY))))
     train, valid = early[early.day < VALID_DAY], early[early.day == VALID_DAY]
     tune, _ = split_valid(valid)
-    models = [fit(train, cols, seed, 5000, tune) for seed in SEEDS]
-    print("best iterations:", [m.best_iteration for m in models])
+    first = fit(train, cols, SEEDS[0], 5000, tune)
+    best = first.best_iteration
+    print("best iteration:", best)
+    models = [first] + [fit(train, cols, seed, best) for seed in SEEDS[1:]]
     score = bagged(valid, models, cols)
     report(valid, score)
     save_predictions(valid, score, "lgb_valid")
-    rounds = int(np.mean([m.best_iteration for m in models]) * FULL_DATA_SCALE)
+    rounds = int(best * FULL_DATA_SCALE)
     del early, train, valid, tune
 
     test = load_features("test")
