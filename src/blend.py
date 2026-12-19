@@ -1,11 +1,11 @@
 import numpy as np
 import pandas as pd
 
-from common import KEY, OUTPUT, load_features
+from common import KEY, OUTPUT, load_features, split_valid
 from metrics import ndcg_at_k
 
 MODELS = ["lgb", "catboost"]
-LGB_WEIGHT = 0.7
+LGB_WEIGHT = 0.5
 
 
 def load(part):
@@ -22,12 +22,10 @@ def main():
     keys, valid = load("valid")
     keys = keys.merge(load_features("train", KEY + ["target"]), on=KEY, how="left")
 
-    def score(w):
-        return ndcg_at_k(keys.search_id, keys.item_id, keys.target, valid @ np.array([w, 1 - w]))
-
-    for w in np.linspace(0, 1, 11):
-        print(f"lgb weight {w:.1f}: {score(w):.4f}")
-    print(f"chosen weight {LGB_WEIGHT}: {score(LGB_WEIGHT):.4f}")
+    blend = pd.Series(valid @ np.array([LGB_WEIGHT, 1 - LGB_WEIGHT]), index=keys.index)
+    tune, holdout = split_valid(keys)
+    for part, d in [("tune", tune), ("holdout", holdout), ("day 4", keys)]:
+        print(f"blend {part}: {ndcg_at_k(d.search_id, d.item_id, d.target, blend[d.index]):.4f}")
 
     keys, test = load("test")
     keys.assign(score=test @ np.array([LGB_WEIGHT, 1 - LGB_WEIGHT])).to_csv(OUTPUT / "submission.csv", index=False)

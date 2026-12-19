@@ -39,7 +39,13 @@ def save_predictions(df, score, name):
 
 def base_features(columns):
     from features import SEARCH_CONTEXT
+    from item_history import ITEM_HISTORY
     from text_match import TEXT_MATCH
 
-    skip = {"search_id", "item_id", "target", "day", "location_id", *SEARCH_CONTEXT, *TEXT_MATCH}
+    skip = {"search_id", "item_id", "target", "day", "location_id", *SEARCH_CONTEXT, *TEXT_MATCH, *ITEM_HISTORY}
     return [c for c in columns if c not in skip]
+
+
+def split_valid(valid):
+    tune = valid["search_id"].str[-2:].apply(int, base=16) % 2 == 0
+    return valid[tune], valid[~tune]

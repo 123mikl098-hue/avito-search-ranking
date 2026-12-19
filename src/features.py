@@ -106,10 +106,8 @@ def build(df):
     day_size = df.groupby("day")["item_id"].transform("size")
     df["item_day_freq"] = df.groupby(["day", "item_id"])["item_id"].transform("size") / day_size * 1e5
     df["item_freq"] = df.groupby("item_id")["item_id"].transform("size") / len(df) * 1e5
-    q = df.drop_duplicates("search_id")
-    q_cnt = q.groupby(["day", "query"]).size().rename("query_day_freq").reset_index()
-    df = df.merge(q_cnt, on=["day", "query"], how="left")
-    df["query_day_freq"] = df["query_day_freq"] / df["day"].map(q.groupby("day").size()) * 1e4
+    searches_per_day = df["day"].map(df.groupby("day")["search_id"].nunique())
+    df["query_day_freq"] = df.groupby(["day", "query"])["search_id"].transform("nunique") / searches_per_day * 1e4
 
     df = add_group_stats(df, [
         "pctr", "log_price", "log_age", "char_cos", "q_stem_share", "stem_jaccard",

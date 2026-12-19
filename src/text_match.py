@@ -39,12 +39,17 @@ def rowwise_dot(a, b):
     return np.asarray(a.multiply(b).sum(axis=1)).ravel()
 
 
-def text_scores(pairs, all_titles):
-    cv = CountVectorizer(analyzer=analyzer, dtype=np.float32)
-    cv.fit(pd.concat([all_titles, pairs["query"]]).unique())
-    titles = all_titles.unique()
-    doc_freq = np.asarray((cv.transform(titles) > 0).sum(axis=0)).ravel()
-    idf = np.log1p((len(titles) - doc_freq + 0.5) / (doc_freq + 0.5)).astype(np.float32)
+class Vocabulary:
+    def __init__(self, titles, queries):
+        titles, queries = pd.unique(titles), pd.unique(queries)
+        self.cv = CountVectorizer(analyzer=analyzer, dtype=np.float32)
+        self.cv.fit(np.concatenate([titles, queries]))
+        doc_freq = np.asarray((self.cv.transform(titles) > 0).sum(axis=0)).ravel()
+        self.idf = np.log1p((len(titles) - doc_freq + 0.5) / (doc_freq + 0.5)).astype(np.float32)
+
+
+def text_scores(pairs, vocab):
+    cv, idf = vocab.cv, vocab.idf
 
     q = cv.transform(pairs["query"])
     t = cv.transform(pairs["title"])
@@ -80,16 +85,16 @@ def text_scores(pairs, all_titles):
     return out
 
 
-def build_text_match(raw):
+def build_text_match(raw, vocab, query_price):
     pairs = raw[["query", "title"]].drop_duplicates().reset_index(drop=True)
-    scores = pd.concat([pairs, text_scores(pairs, raw["title"])], axis=1)
+    scores = pd.concat([pairs, text_scores(pairs, vocab)], axis=1)
     cols = ["search_id", "query", "title", "price", "pctr", "user_item_views_7d", "user_item_hours_since_view"]
     df = raw[cols].merge(scores, on=["query", "title"], how="left")
 
     g = df.groupby("search_id")
     log_price = np.log1p(df["price"].clip(lower=0))
     df["title_dup"] = df.groupby(["search_id", "title"])["search_id"].transform("size")
-    df["log_price_query_dmed"] = log_price - log_price.groupby(df["query"]).transform("median")
+    df["log_price_query_dmed"] = log_price - df["query"].map(query_price)
     df["pctr_x_cover"] = df["pctr"] * df["idf_cover"].fillna(0)
     df["seen_item_rank"] = g["user_item_hours_since_view"].rank(pct=True, ascending=False)
     df["n_seen_in_search"] = (df["user_item_views_7d"] > 0).groupby(df["search_id"]).transform("sum")
